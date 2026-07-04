@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Santuario Gamer: Análisis de Videojuegos Clásicos</title>
+    <style>
+        :root {
+            --primary-color: #ff4655;
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+        header {
+            background-color: #000;
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 3px solid var(--primary-color);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        header p {
+            color: #aaa;
+            margin-top: 10px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        .game-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            margin-bottom: 50px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .game-image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            display: block;
+            border-bottom: 4px solid var(--primary-color);
+        }
+        .game-content {
+            padding: 30px;
+        }
+        .game-title {
+            color: #fff;
+            font-size: 2.5rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Sistema de Pestañas (Tabs) */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #333;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            background: none;
+            color: #888;
+            border: none;
+            padding: 12px 24px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        .tab-btn:hover {
+            color: #fff;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        .tab-btn.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            margin-bottom: -2px; /* Superpone el borde de la pestaña sobre la línea general */
+        }
+        
+        /* Contenido de las pestañas */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Estilos del contenido interior */
+        .meta-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .meta-list li {
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            background: rgba(255,255,255,0.03);
+            padding: 10px 15px;
+            border-radius: 6px;
+            border-left: 3px solid #555;
+        }
+        .meta-list li strong {
+            color: var(--primary-color);
+            margin-right: 10px;
+        }
+        .tab-content p {
+            font-size: 1.1rem;
+            color: #ccc;
+            text-align: justify;
+        }
+        .related-list {
+            padding-left: 20px;
+        }
+        .related-list li {
+            margin-bottom: 15px;
+            color: #ccc;
+        }
+        .related-list strong {
+            color: #fff;
+        }
+
+        /* --- Estilos para el Generador IA --- */
+        .ai-generator {
+            background: linear-gradient(135deg, #1e1e1e, #311115);
+            border: 2px dashed var(--primary-color);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 50px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(255, 70, 85, 0.1);
+        }
+        .ai-generator h2 {
+            color: #fff;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .ai-generator p {
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+        .ai-input-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .ai-input-group input {
+            padding: 12px 20px;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #121212;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .ai-input-group input:focus {
+            border-color: var(--primary-color);
+        }
+        .ai-input-group button {
+            padding: 12px 30px;
+            border-radius: 8px;
+            border: none;
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .ai-input-group button:hover {
+            background-color: #d43b48;
+            transform: translateY(-2px);
+        }
+        .ai-input-group button:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .loader {
+            display: none;
+            margin-top: 15px;
+            color: var(--primary-color);
+            font-weight: 600;
+            animation: pulse 1.5s infinite;
+        }
+        .error-msg {
+            display: none;
+            color: #ff4655;
+            margin-top: 15px;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #000;
+            color: #777;
+            margin-top: 40px;
+            border-top: 1px solid #333;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Santuario Gamer</h1>
+        <p>Explorando los universos que definieron generaciones</p>
+    </header>
+
+    <div class="container">
+
+        <!-- GENERADOR IA -->
+        <section class="ai-generator">
+            <h2>✨ Generador de Análisis con IA ✨</h2>
+            <p>¿No encuentras tu juego favorito? Escribe el nombre y Gemini escribirá un análisis estructurado al instante.</p>
+            <div class="ai-input-group">
+                <input type="text" id="aiGameInput" placeholder="Ej. Super Mario 64, Hollow Knight, Halo...">
+                <button id="aiGenerateBtn" onclick="generateGameCard()">Generar con IA</button>
+            </div>
+            <div id="aiLoading" class="loader">Consultando a Gemini... ¡Forjando el análisis!</div>
+            <div id="aiError" class="error-msg"></div>
+        </section>
+
+        <!-- MINECRAFT -->
+        <article class="game-card">
+            <img src="https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/key-art/Homepage_Discover-our-games_MC-Vanilla-KeyArt_864x864.jpg" onerror="this.onerror=null;this.src='https://placehold.co/1000x400/1e1e1e/ff4655?text=Minecraft';" alt="Minecraft" class="game-image">
+            <div class="game-content">
+                <h2 class="game-title">Minecraft</h2>
+                
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="openTab(event, 'info-mc')">Información General</button>
+                    <button class="tab-btn" onclick="openTab(event, 'amb-mc')">Ambientación</button>
+                    <button class="tab-btn" onclick="openTab(event, 'mec-mc')">Mecánicas</button>
+                    <button class="tab-btn" onclick="openTab(event, 'rel-mc')">Relacionados</button>
+                </div>
+
+                <div id="info-mc" class="tab-content active">
+                    <ul class="meta-list">
+                        <li><strong>Creador:</strong> Markus "Notch" Persson / Mojang</li>
+                        <li><strong>Año:</strong> 2009 (Alfa) / 2011 (Lanzamiento oficial)</li>
+                        <li><strong>Género:</strong> Sandbox, Supervivencia</li>
+                        <li><strong>Dificultad:</strong> Variable (De Pacífico a Extremo/Hardcore)</li>
+                    </ul>
+                </div>
+                <div id="amb-mc" class="tab-content">
+                    <p>Un mundo abierto infinito y generado proceduralmente, compuesto en su totalidad por bloques tridimensionales. Los paisajes (biomas) varían desde frondosos bosques y altas montañas nevadas, hasta desiertos abrasadores, vastos océanos y dimensiones alternativas oscuras y peligrosas como el Nether (repleto de lava) y el oscuro y vacío End.</p>
+                </div>
+                <div id="mec-mc" class="tab-content">
+                    <p>El núcleo del juego gira en torno a la recolección de recursos, la minería y la elaboración de herramientas (crafting). Permite una construcción libre sin límites, donde la imaginación es el único tope. También incluye automatización mediante circuitos de "Redstone" y un sistema de combate y supervivencia contra criaturas hostiles (mobs) como zombis, esqueletos y creepers que aparecen en la oscuridad. El multijugador y los mods extienden sus posibilidades infinitamente.</p>
+                </div>
+                <div id="rel-mc" class="tab-content">
+                    <ul class="related-list">
+                        <li><strong>Continuaciones / Spin-offs:</strong> Minecraft Dungeons, Minecraft Legends, Minecraft: Story Mode.</li>
+                        <li><strong>Del mismo creador (Mojang):</strong> Scrolls (ahora Caller's Bane), Cobalt.</li>
+                    </ul>
+                </div>
+            </div>
+        </article>
+
+        <!-- LEFT 4 DEAD 2 -->
+        <article class="game-card">
+            <img src="https://steamcdn-a.akamaihd.net/steam/apps/550/header.jpg" onerror="this.onerror=null;this.src='https://placehold.co/1000x400/1e1e1e/ff4655?text=Left+4+Dead+2';" alt="Left 4 Dead 2" class="game-image">
+            <div class="game-content">
+                <h2 class="game-title">Left 4 Dead 2</h2>
+                
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="openTab(event, 'info-l4d2')">Información General</button>
+                    <button class="tab-btn" onclick="openTab(event, 'amb-l4d2')">Ambientación</button>
+                    <button class="tab-btn" onclick="openTab(event, 'mec-l4d2')">Mecánicas</button>
+                    <button class="tab-btn" onclick="openTab(event, 'rel-l4d2')">Relacionados</button>
+                </div>
+
+                <div id="info-l4d2" class="tab-content active">
+                    <ul class="meta-list">
+                        <li><strong>Creador:</strong> Valve Corporation</li>
+                        <li><strong>Año:</strong> 2009</li>
+                        <li><strong>Género:</strong> Shooter en primera persona (FPS), Supervivencia Zombie</li>
+                        <li><strong>Dificultad:</strong> Adaptativa (El "AI Director" ajusta el reto)</li>
+                    </ul>
+                </div>
+                <div id="amb-l4d2" class="tab-content">
+                    <p>Se sitúa justo después de un apocalipsis zombie ambientado en el sur profundo de los Estados Unidos. Los escenarios son sumamente inmersivos, abarcando desde pantanos lúgubres bajo la lluvia, ferias de atracciones abandonadas, carreteras destrozadas, hasta las calles de Nueva Orleans. El ambiente transmite una constante sensación de tensión, desesperación visceral y caos frenético.</p>
+                </div>
+                <div id="mec-l4d2" class="tab-content">
+                    <p>Es un shooter fuertemente enfocado en la cooperación estricta de 4 jugadores. Destaca el uso de armas de fuego y una gran variedad de contundentes armas cuerpo a cuerpo. Su mayor innovación es el "AI Director" (El Director), un sistema inteligente tras bambalinas que altera procedimentalmente la aparición de enemigos comunes, infectados especiales, objetos de curación y el clima según el rendimiento actual del equipo, para mantener una curva de estrés perfecta.</p>
+                </div>
+                <div id="rel-l4d2" class="tab-content">
+                    <ul class="related-list">
+                        <li><strong>Precuela:</strong> Left 4 Dead (el original de 2008, cuyos mapas y personajes se incluyeron en el 2).</li>
+                        <li><strong>Sucesor espiritual:</strong> Back 4 Blood (creado por los desarrolladores originales, Turtle Rock Studios).</li>
+                        <li><strong>Del mismo creador (Valve):</strong> Franquicias legendarias como Half-Life, Portal, Counter-Strike y Team Fortress 2.</li>
+                    </ul>
+                </div>
+            </div>
+        </article>
+
+        <!-- CALL OF DUTY -->
+        <article class="game-card">
+            <img src="https://steamcdn-a.akamaihd.net/steam/apps/311210/header.jpg" onerror="this.onerror=null;this.src='https://placehold.co/1000x400/1e1e1e/ff4655?text=Call+of+Duty';" alt="Call of Duty" class="game-image">
+            <div class="game-content">
+                <h2 class="game-title">Call of Duty</h2>
+                
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="openTab(event, 'info-cod')">Información General</button>
+                    <button class="tab-btn" onclick="openTab(event, 'amb-cod')">Ambientación</button>
+                    <button class="tab-btn" onclick="openTab(event, 'mec-cod')">Mecánicas</button>
+                    <button class="tab-btn" onclick="openTab(event, 'rel-cod')">Relacionados</button>
+                </div>
+
+                <div id="info-cod" class="tab-content active">
+                    <ul class="meta-list">
+                        <li><strong>Creador:</strong> Infinity Ward / Activision</li>
+                        <li><strong>Año:</strong> 2003 (Nacimiento de la franquicia)</li>
+                        <li><strong>Género:</strong> Shooter en primera persona (FPS)</li>
+                        <li><strong>Dificultad:</strong> Variable en campaña / Muy alta en el competitivo online</li>
+                    </ul>
+                </div>
+                <div id="amb-cod" class="tab-content">
+                    <p>Originalmente ambientado en las crudas y embarradas trincheras de la Segunda Guerra Mundial, la franquicia supo reinventarse para abarcar una enorme variedad de teatros de guerra. Hemos visto conflictos modernos contra el terrorismo mundial (saga Modern Warfare), misiones encubiertas llenas de paranoia en la Guerra Fría (saga Black Ops) e incluso escenarios directamente futuristas y de combate espacial. La atmósfera es siempre muy cinematográfica, plagada de explosiones y cargada de adrenalina al estilo de Hollywood.</p>
+                </div>
+                <div id="mec-cod" class="tab-content">
+                    <p>Caracterizado por su combate de ritmo rapidísimo y un <i>gunplay</i> muy fluido con apuntado preciso por la mira (ADS). Su núcleo de popularidad radica en su sistema de progresión multijugador, el cual masificó conceptos como las "rachas de bajas" (killstreaks) que recompensan no morir, la creación de clases personalizadas (Create-a-Class) y la evolución de armamento. También son sumamente famosos sus modos alternativos cooperativos, en especial el aclamado modo "Zombies".</p>
+                </div>
+                <div id="rel-cod" class="tab-content">
+                    <ul class="related-list">
+                        <li><strong>Títulos icónicos de la saga:</strong> Call of Duty 4: Modern Warfare, Call of Duty: Black Ops 2, Call of Duty: Warzone (su incursión en el Battle Royale).</li>
+                        <li><strong>Desarrolladores asociados:</strong> Treyarch, Sledgehammer Games y Raven Software.</li>
+                    </ul>
+                </div>
+            </div>
+        </article>
+
+        <!-- DARK SOULS -->
+        <article class="game-card">
+            <img src="https://steamcdn-a.akamaihd.net/steam/apps/570940/header.jpg" onerror="this.onerror=null;this.src='https://placehold.co/1000x400/1e1e1e/ff4655?text=Dark+Souls';" alt="Dark Souls" class="game-image">
+            <div class="game-content">
+                <h2 class="game-title">Dark Souls</h2>
+                
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="openTab(event, 'info-ds')">Información General</button>
+                    <button class="tab-btn" onclick="openTab(event, 'amb-ds')">Ambientación</button>
+                    <button class="tab-btn" onclick="openTab(event, 'mec-ds')">Mecánicas</button>
+                    <button class="tab-btn" onclick="openTab(event, 'rel-ds')">Relacionados</button>
+                </div>
+
+                <div id="info-ds" class="tab-content active">
+                    <ul class="meta-list">
+                        <li><strong>Creador:</strong> Hidetaka Miyazaki / FromSoftware</li>
+                        <li><strong>Año:</strong> 2011</li>
+                        <li><strong>Género:</strong> Action RPG / Soulslike</li>
+                        <li><strong>Dificultad:</strong> Muy Alta (Famoso por ser implacable, pero justo)</li>
+                    </ul>
+                </div>
+                <div id="amb-ds" class="tab-content">
+                    <p>El juego transcurre en Lordran, un inmenso y conectado mundo de fantasía oscura y profundamente melancólica. Es un reino majestuoso pero decadente al borde del colapso absoluto donde "la Era del Fuego" se apaga. Sus intrincados castillos y ruinas están habitados por "huecos" (humanos sin cordura), dioses caídos y bestias terribles. Su historia (el "lore") no se cuenta con cinemáticas directas, sino que el jugador debe investigar a través de la descripción de los objetos, escasos diálogos y observando los detalles del entorno ambiental.</p>
+                </div>
+                <div id="mec-ds" class="tab-content">
+                    <p>Ostenta un sistema de combate metódico, de mucho peso y precisión, que castiga duramente la impaciencia y el error. Todo gira en torno al manejo táctico de la barra de resistencia (stamina) al atacar, rodar o bloquear con el escudo. La moneda del juego son las "almas", que sirven tanto de dinero para comprar como de experiencia para subir de nivel; la trampa es que si mueres, las pierdes en el suelo, teniendo solo una oportunidad (tu próxima vida) de recuperarlas antes de perderlas para siempre. Las icónicas "hogueras" actúan como puntos de guardado que sanan al jugador, pero reinician a todos los enemigos de la zona.</p>
+                </div>
+                <div id="rel-ds" class="tab-content">
+                    <ul class="related-list">
+                        <li><strong>Continuaciones directas:</strong> Dark Souls II, Dark Souls III.</li>
+                        <li><strong>Del mismo creador (y creadores del género "Soulslike"):</strong> Elden Ring (su mayor éxito de mundo abierto), Bloodborne (temática gótica/lovecraftiana), Sekiro: Shadows Die Twice, Demon's Souls.</li>
+                    </ul>
+                </div>
+            </div>
+        </article>
+
+        <!-- FIVE NIGHTS AT FREDDY'S -->
+        <article class="game-card">
+            <img src="https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto:best/f_auto/dpr_2.0/store/software/switch/70010000019965/08299376dea6ffacc28fe1f72b59dac97ab2430b75c8bee6e7054829ce58754d" onerror="this.onerror=null;this.src='https://placehold.co/1000x400/1e1e1e/ff4655?text=Five+Nights+at+Freddys';" alt="Five Nights at Freddy's" class="game-image">
+            <div class="game-content">
+                <h2 class="game-title">Five Nights at Freddy's (FNaF)</h2>
+                
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="openTab(event, 'info-fnaf')">Información General</button>
+                    <button class="tab-btn" onclick="openTab(event, 'amb-fnaf')">Ambientación</button>
+                    <button class="tab-btn" onclick="openTab(event, 'mec-fnaf')">Mecánicas</button>
+                    <button class="tab-btn" onclick="openTab(event, 'rel-fnaf')">Relacionados</button>
+                </div>
+
+                <div id="info-fnaf" class="tab-content active">
+                    <ul class="meta-list">
+                        <li><strong>Creador:</strong> Scott Cawthon</li>
+                        <li><strong>Año:</strong> 2014</li>
+                        <li><strong>Género:</strong> Survival Horror, Point-and-Click</li>
+                        <li><strong>Dificultad:</strong> Progresiva (Cada noche exige mayores reflejos y gestión)</li>
+                    </ul>
+                </div>
+                <div id="amb-fnaf" class="tab-content">
+                    <p>El jugador toma el desdichado papel de un guardia de seguridad nocturno en su primera semana de trabajo. Te encuentras atrapado en una pequeña, sucia y claustrofóbica oficina dentro de "Freddy Fazbear's Pizza", un restaurante familiar supuestamente feliz pero tétrico durante la noche. Los pasillos permanecen oscuros, el zumbido de un ventilador ahoga el sonido ambiental, y la tensión estalla cuando las simpáticas mascotas animatrónicas cobran vida con intenciones asesinas y se desplazan hacia ti.</p>
+                </div>
+                <div id="mec-fnaf" class="tab-content">
+                    <p>Es un juego de terror psicológico que basa su miedo en la inmovilidad forzada y la vulnerabilidad. Estás pegado a una silla: no puedes correr, esconderte ni pelear. Tu único trabajo es sobrevivir desde la medianoche hasta las 6:00 AM administrando milimétricamente una batería (energía eléctrica) muy limitada. Usas esta energía para mirar el monitor estático de cámaras de seguridad, encender las luces de los pasillos laterales y, lo más importante, cerrar las puertas blindadas para evitar el fatídico "jumpscare" (susto repentino) de los robots.</p>
+                </div>
+                <div id="rel-fnaf" class="tab-content">
+                    <ul class="related-list">
+                        <li><strong>Continuaciones principales:</strong> FNaF 2, FNaF 3, FNaF 4, Sister Location, Pizzeria Simulator, Security Breach, Help Wanted (Realidad Virtual).</li>
+                        <li><strong>Impacto:</strong> Ha generado libros, un enorme universo de lore teorizado por los fans, y una película de gran éxito en taquilla.</li>
+                        <li><strong>Del mismo creador:</strong> The Desolate Hope y Chipper and Sons Lumber Co. (juego que inspiró los diseños perturbadores de FNaF).</li>
+                    </ul>
+                </div>
+            </div>
+        </article>
+
+    </div>
+
+    <footer>
+        <p>Creado usando HTML5, CSS3 y JavaScript</p>
+    </footer>
+
+    <script>
+        function openTab(evt, tabId) {
+            // Buscamos la tarjeta (game-card) a la que pertenece el botón que se clickeó
+            const card = evt.currentTarget.closest('.game-card');
+            
+            // Ocultamos todos los contenidos de pestaña DENTRO de esta tarjeta específica
+            const tabContents = card.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Quitamos la clase 'active' de todos los botones DENTRO de esta tarjeta específica
+            const tabButtons = card.querySelectorAll('.tab-btn');
+            tabButtons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Mostramos el contenido de la pestaña seleccionada
+            document.getElementById(tabId).classList.add('active');
+            
+            // Agregamos la clase 'active' al botón seleccionado para que se resalte
+            evt.currentTarget.classList.add('active');
+        }
+
+        // --- Lógica de Gemini API ---
+        async function generateGameCard() {
+            const inputEl = document.getElementById('aiGameInput');
+            const btnEl = document.getElementById('aiGenerateBtn');
+            const loadingEl = document.getElementById('aiLoading');
+            const errorEl = document.getElementById('aiError');
+            
+            const gameQuery = inputEl.value.trim();
+            if(!gameQuery) return;
+
+            // Preparar UI para la carga
+            btnEl.disabled = true;
+            loadingEl.style.display = 'block';
+            errorEl.style.display = 'none';
+
+            try {
+                // Configurar la petición a Gemini usando un JSON Schema
+                const systemPrompt = "Eres un historiador y experto en videojuegos. Genera información enciclopédica detallada y en español sobre el videojuego solicitado. Usa un tono épico e informativo.";
+                
+                const payload = {
+                    contents: [{ parts: [{ text: `Analiza el videojuego: "${gameQuery}"` }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: {
+                        responseMimeType: "application/json", // Forzamos una respuesta estructurada
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                "title": { type: "STRING", description: "El nombre oficial del videojuego." },
+                                "creator": { type: "STRING", description: "Desarrollador y/o distribuidor." },
+                                "year": { type: "STRING", description: "Año de lanzamiento original." },
+                                "genre": { type: "STRING", description: "Género principal del juego." },
+                                "difficulty": { type: "STRING", description: "Breve descripción de la dificultad." },
+                                "setting": { type: "STRING", description: "Párrafo de 40-60 palabras describiendo la ambientación, atmósfera y mundo." },
+                                "mechanics": { type: "STRING", description: "Párrafo de 40-60 palabras describiendo la jugabilidad y mecánicas principales." },
+                                "related": { type: "ARRAY", items: { type: "STRING" }, description: "Lista de 2 a 3 juegos relacionados, secuelas o del mismo creador." }
+                            },
+                            required: ["title", "creator", "year", "genre", "difficulty", "setting", "mechanics", "related"]
+                        }
+                    }
+                };
+
+                // La API Key está vacía porque Canvas la provee automáticamente en tiempo de ejecución
+                const apiKey = ""; 
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error("Error en la petición a la API");
+
+                const result = await response.json();
+                
+                if (result.candidates && result.candidates.length > 0) {
+                    // Extraer y parsear el JSON generado por Gemini
+                    const jsonText = result.candidates[0].content.parts[0].text;
+                    const gameData = JSON.parse(jsonText);
+                    
+                    renderGeneratedCard(gameData);
+                    inputEl.value = ''; // Limpiar input
+                } else {
+                    throw new Error("Estructura de respuesta inesperada.");
+                }
+
+            } catch (err) {
+                console.error("Error consultando Gemini:", err);
+                errorEl.textContent = "Ocurrió un error al contactar al oráculo de IA. Por favor, intenta de nuevo.";
+                errorEl.style.display = 'block';
+            } finally {
+                // Restaurar UI
+                btnEl.disabled = false;
+                loadingEl.style.display = 'none';
+            }
+        }
+
+        function renderGeneratedCard(data) {
+            // Creamos un ID seguro para las pestañas dinámicas
+            const safeId = "ai_" + Date.now();
+            
+            // Construimos la lista de juegos relacionados
+            const relatedHtml = data.related.map(item => `<li>${item}</li>`).join('');
+            
+            // Usamos un servicio de placeholder usando el título del juego como imagen de respaldo
+            const encodedTitle = encodeURIComponent(data.title);
+            const placeholderImg = `https://placehold.co/1000x400/1e1e1e/ff4655?text=${encodedTitle}`;
+
+            // Crear el elemento artículo
+            const article = document.createElement('article');
+            article.className = 'game-card';
+            article.style.animation = "fadeIn 0.6s ease-out"; // Animación de entrada
+            article.style.borderTop = "4px solid #ff4655"; // Distintivo de IA
+            
+            // Generar el HTML interno
+            article.innerHTML = `
+                <img src="${placeholderImg}" alt="${data.title}" class="game-image">
+                <div class="game-content">
+                    <h2 class="game-title">${data.title} <span style="font-size: 1rem; color: var(--primary-color); vertical-align: middle; text-transform: none; letter-spacing: normal;">(Generado con IA ✨)</span></h2>
+                    
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="openTab(event, 'info-${safeId}')">Información General</button>
+                        <button class="tab-btn" onclick="openTab(event, 'amb-${safeId}')">Ambientación</button>
+                        <button class="tab-btn" onclick="openTab(event, 'mec-${safeId}')">Mecánicas</button>
+                        <button class="tab-btn" onclick="openTab(event, 'rel-${safeId}')">Relacionados</button>
+                    </div>
+
+                    <div id="info-${safeId}" class="tab-content active">
+                        <ul class="meta-list">
+                            <li><strong>Creador:</strong> ${data.creator}</li>
+                            <li><strong>Año:</strong> ${data.year}</li>
+                            <li><strong>Género:</strong> ${data.genre}</li>
+                            <li><strong>Dificultad:</strong> ${data.difficulty}</li>
+                        </ul>
+                    </div>
+                    <div id="amb-${safeId}" class="tab-content">
+                        <p>${data.setting}</p>
+                    </div>
+                    <div id="mec-${safeId}" class="tab-content">
+                        <p>${data.mechanics}</p>
+                    </div>
+                    <div id="rel-${safeId}" class="tab-content">
+                        <ul class="related-list">
+                            ${relatedHtml}
+                        </ul>
+                    </div>
+                </div>
+            `;
+            
+            // Insertamos la nueva tarjeta justo debajo del generador
+            const aiGenSection = document.querySelector('.ai-generator');
+            aiGenSection.insertAdjacentElement('afterend', article);
+        }
+    </script>
+</body>
+</html>
